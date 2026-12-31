@@ -9,8 +9,11 @@ from rireki.utils.time_helpers import now
 class Backup:
 
     @classmethod
-    def is_backup_filename(cls, filename):
-        return re.search('(\\d+)(\\..*)?$', filename)
+    def is_backup_filename(cls, filename, project_slug):
+        return re.fullmatch(
+            re.escape(project_slug) + r'-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{1,11}(?:\.(?:zip|tar))?',
+            filename,
+        ) is not None
 
     def __init__(self, filename):
         self.filename = filename

@@ -26,7 +26,7 @@ class TestBackup(TestCase):
             store_config={'path': '/tmp/rireki_testing/store'},
         )
 
-        touch(f'/tmp/rireki_testing/store/{now()}/backup')
+        touch(f'{self._backup_path(project, now())}/backup')
 
         # Execute
         result = Cli.run('backup')
@@ -36,6 +36,18 @@ class TestBackup(TestCase):
         assert f'Project "{project.name}" does not have any pending backups' in result.output
         assert 'Done' in result.output
         assert 'Error' not in result.output
+
+    def test_other_projects_backup_does_not_skip_first_backup(self):
+        project = self._create_project(name='site', driver='files')
+        touch(f'{self.home_path}/project/index.html')
+        other = self._create_project(name='site-backup-copy')
+        touch(self._backup_path(other, now(), '.zip'))
+
+        result = Cli.run('backup', project.name)
+
+        assert result.exit_code == 0
+        assert 'Backing up site...' in result.output
+        assert len(os.listdir(project.store.path)) == 2
 
     def test_with_custom_driver(self):
         # Prepare

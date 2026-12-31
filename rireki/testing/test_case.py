@@ -9,6 +9,7 @@ from rireki.core.project import Project
 from rireki.drivers.index import drivers
 from rireki.stores.index import stores
 from rireki.testing.cli import Cli
+from rireki.utils.output import format_time
 
 
 class TestCase(unittest.TestCase):
@@ -58,6 +59,11 @@ class TestCase(unittest.TestCase):
             self._create_driver(driver_config),
             self._create_store(store_config),
         )
+
+    def _backup_path(self, project, timestamp, extension=''):
+        date = format_time(timestamp, 'date')
+
+        return f'{project.store.path}/{project.slug}-backup-{date}-{timestamp}{extension}'
 
     def _create_driver(self, config):
         driver = drivers[config['name']]()
