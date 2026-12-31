@@ -43,7 +43,17 @@ class Local(Store):
         if not os.path.exists(self.path):
             return []
 
-        return sorted(os.listdir(self.path), reverse=True)
+        names = []
+        with os.scandir(self.path) as entries:
+            for entry in entries:
+                # Archives are files, extensionless backups are directories.
+                if (
+                    ('.' in entry.name and entry.is_file(follow_symlinks=False))
+                    or ('.' not in entry.name and entry.is_dir(follow_symlinks=False))
+                ):
+                    names.append(entry.name)
+
+        return sorted(names, reverse=True)
 
     def _upload_file(self, source, destination):
         destination = os.path.join(self.path, destination)

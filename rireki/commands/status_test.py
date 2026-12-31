@@ -43,7 +43,7 @@ class TestStatus(TestCase):
             store_config={'path': '/tmp/rireki_testing/store'},
         )
 
-        touch(f'/tmp/rireki_testing/store/{now()}/backup')
+        touch(f'{self._backup_path(project, now())}/backup')
 
         # Execute
         result = Cli.run('status')
@@ -55,6 +55,17 @@ class TestStatus(TestCase):
         assert len(output_lines) == 2
         assert project.name in output_lines[1]
         assert re.search('Backed up \\d seconds ago', output_lines[1])
+
+    def test_status_ignores_other_projects_in_the_same_store(self):
+        project = self._create_project(name='site')
+        other = self._create_project(name='other')
+        touch(f'{self._backup_path(other, now())}/logs.json')
+
+        result = Cli.run('status', project.name)
+
+        assert result.exit_code == 0
+        assert 'Project needs to be backed up' in result.output
+        assert 'All backups (0 total, 0 stale)' in result.output
 
     def test_status_uninstalled_project_exits_with_error_code(self):
         # Execute

@@ -79,6 +79,11 @@ It needs the following configuration:
 
 This store copies the backups to a folder in the same filesystem.
 
+Rireki identifies backups by their generated names, such as `my-site-backup-2026-09-04-1788480000.zip`.
+Only matching directories and `.zip` or `.tar` files count towards a project's schedule and retention policy.
+Renamed backups that no longer match are ignored. Use separate folders for projects whose names produce
+the same slug (for example, `My Site` and `my-site`).
+
 It needs the following configuration:
 
 | property      | type          | description  |

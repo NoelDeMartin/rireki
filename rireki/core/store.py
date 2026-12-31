@@ -46,8 +46,9 @@ class Store(Configurable):
 
     def get_backups(self):
         filenames = self._get_backup_filenames()
+        slug = self.project.slug
 
-        return [Backup(filename) for filename in filenames if Backup.is_backup_filename(filename)]
+        return [Backup(filename) for filename in filenames if Backup.is_backup_filename(filename, slug)]
 
     def _get_backup_filenames(self):
         raise NotImplementedError(f'{self.name} store must implement _get_backup_filenames method')
