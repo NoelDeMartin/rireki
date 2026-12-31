@@ -44,6 +44,12 @@ Additionally, projects can have the following configurations:
 | year_backups_retention    | `"monthly" | "weekly" | "none"`            | Frequency of backups newer than a year to retain on cleanup (defaults to `monthly`). |
 | ancient_backups_retention | `"yearly" | "monthly" | "weekly" | "none"` | Frequency of backups older than a year to retain on cleanup (defaults to `yearly`). |
 
+### Preview cleanup
+
+Run `rireki clean --dry-run` to list the backups that the current retention settings would remove.
+For a single project, run `rireki clean foobar --dry-run`. This leaves the files and directories untouched.
+Run the command again without `--dry-run` to apply the policy. Rireki recalculates the list on each run.
+
 ### Drivers
 
 #### Files

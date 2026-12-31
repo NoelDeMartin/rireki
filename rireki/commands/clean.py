@@ -12,7 +12,12 @@ from rireki.utils.log_helpers import enable_timestamps, log
     is_flag=True,
     help='Include timestamps in logs',
 )
-def clean(project=None, timestamps=False):
+@click.option(
+    '--dry-run',
+    is_flag=True,
+    help='List stale backups without removing them',
+)
+def clean(project=None, timestamps=False, dry_run=False):
     """Clean stale backups"""
 
     if timestamps:
@@ -33,14 +38,14 @@ def clean(project=None, timestamps=False):
         log('No projects installed!')
         return
 
-    if not _process_cleanups(projects):
+    if not _process_cleanups(projects, dry_run):
         raise Exit(1)
 
 
-def _process_cleanups(projects):
+def _process_cleanups(projects, dry_run):
     success = True
     for project in projects:
-        if not _process_cleanup(project):
+        if not _process_cleanup(project, dry_run):
             success = False
 
     if success:
@@ -49,11 +54,18 @@ def _process_cleanups(projects):
     return success
 
 
-def _process_cleanup(project):
+def _process_cleanup(project, dry_run):
     stale_backups = project.get_stale_backups()
 
     if not stale_backups:
         log(f'Project "{project.name}" does not have any stale backups')
+        return True
+
+    if dry_run:
+        log(f'Previewing cleanup for {project.name}...')
+        for stale_backup in stale_backups:
+            log(f'Would remove {stale_backup.filename}')
+
         return True
 
     log(f'Cleaning up {project.name}...')

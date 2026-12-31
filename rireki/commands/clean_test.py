@@ -139,6 +139,47 @@ class TestClean(TestCase):
         for name in keep:
             assert os.path.exists(f'{path}/{name}'), name
 
+    def test_dry_run_lists_only_stale_backups_without_removing_them(self):
+        project = self._create_project(retention={'last_backups_retention': 1})
+        latest = self._backup_path(project, now(), '.zip')
+        stale = self._backup_path(project, now() - DAY_SECONDS, '.zip')
+        touch(latest)
+        touch(stale)
+
+        with patch.object(Project, 'remove_backup') as remove:
+            result = Cli.run('clean', project.name, '--dry-run', '--timestamps')
+
+        assert result.exit_code == 0
+        assert f'Would remove {os.path.basename(stale)}' in result.output
+        assert os.path.basename(latest) not in result.output
+        remove.assert_not_called()
+        assert os.path.exists(stale)
+        assert os.path.exists(latest)
+
+        result = Cli.run('clean', project.name)
+
+        assert result.exit_code == 0
+        assert not os.path.exists(stale)
+        assert os.path.exists(latest)
+
+    def test_dry_run_without_project_previews_each_project(self):
+        projects = [
+            self._create_project(name=name, retention={'last_backups_retention': 1})
+            for name in ('first', 'second')
+        ]
+        for project in projects:
+            touch(f'{self._backup_path(project, now())}/logs.json')
+            touch(f'{self._backup_path(project, now() - DAY_SECONDS)}/logs.json')
+
+        result = Cli.run('clean', '--dry-run')
+
+        assert result.exit_code == 0
+        assert result.output.count('Would remove') == 2
+        for project in projects:
+            stale = self._backup_path(project, now() - DAY_SECONDS)
+            assert os.path.basename(stale) in result.output
+            assert os.path.exists(f'{stale}/logs.json')
+
     def test_clean_failure_exits_with_error_code(self):
         # Prepare
         project = self._create_project(
